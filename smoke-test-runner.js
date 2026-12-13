@@ -212,6 +212,14 @@ assert('Weights over 30% are not valid', !calc.setMeasures([ipr(50), measure(85,
 assert('Max at or below Goal is not valid', !calc.setMeasures([ipr(50), measure(85, 20, 85, 85)]).valid);
 assert('Missing score is not valid', !calc.setMeasures([ipr(50), measure(undefined)]).valid);
 
+// 10. Score card guidance
+console.log('\nScore card guidance');
+const guide = measures => calc.getGuideMessage(calc.setMeasures(measures));
+assert('Short weight asks for 30%', guide([ipr(undefined), measure(undefined, 10)]).startsWith('Set total MSL weight to 30.0%'));
+assert('Missing Goal asks for Goal and Max', guide([ipr(undefined), measure(undefined, 20, '', 100)]) === 'Enter Goal Score and Max Score for all measures');
+assert('Finished plan with no scores says it is ready to print', guide([ipr(undefined), measure(undefined)]).startsWith('Your Goal Plan is ready to print'));
+assert('Some scores entered counts them', guide([ipr(50), measure(undefined)]) === 'Enter score achieved for all measures (1/2 entered)');
+
 console.log(`\n========================================`);
 console.log(`Total: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`);
 console.log(`========================================\n`);

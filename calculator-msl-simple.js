@@ -350,23 +350,6 @@ function updateAllCalculations() {
     }
   }
 
-  // Update Status Checklist (if present in DOM)
-  const statusWeights = document.getElementById('status-weights');
-  const statusScores = document.getElementById('status-scores');
-  
-  if (statusWeights) {
-    statusWeights.className = `status-item ${result.weightsValid ? 'complete' : 'incomplete'}`;
-    const icon = statusWeights.querySelector('.status-icon');
-    if (icon) icon.textContent = result.weightsValid ? '✓' : '';
-  }
-  
-  if (statusScores) {
-    const allFilled = result.measures.every(m => m.filled);
-    statusScores.className = `status-item ${allFilled ? 'complete' : 'incomplete'}`;
-    const icon = statusScores.querySelector('.status-icon');
-    if (icon) icon.textContent = allFilled ? '✓' : '';
-  }
-
   // Per-measure feedback and auto-derived values
   result.measures.forEach((m, i) => {
     const row = document.querySelectorAll('.msl-measure-row:not(.is-removing)')[i];
@@ -391,8 +374,6 @@ function updateAllCalculations() {
     // Update Auto-Derived Primary Measure Score (of Weighted Points) & Rating Tag
     const score300ValEl = row.querySelector(`#msl-score300-val-${row.dataset.index}`);
     const ratingBadgeEl = row.querySelector(`#msl-rating-badge-${row.dataset.index}`);
-    const contribValEl = row.querySelector(`#msl-contrib-val-${row.dataset.index}`);
-    const contribWrapEl = row.querySelector(`#msl-contrib-wrap-${row.dataset.index}`);
 
     if (m.filled) {
       const measureRating = getMSLRating(m.scaled300);
@@ -406,35 +387,19 @@ function updateAllCalculations() {
         ratingBadgeEl.className = `measure-rating-badge ${ratingCls ? `badge-${ratingCls}` : ''}`;
         ratingBadgeEl.style.display = 'inline-flex';
       }
-      if (contribValEl) {
-        contribValEl.textContent = `+${m.weighted.toFixed(2)} pts`;
-      }
-      if (contribWrapEl) {
-        contribWrapEl.style.display = 'none';
-      }
     } else {
       if (score300ValEl) score300ValEl.textContent = '—';
       if (ratingBadgeEl) {
         ratingBadgeEl.textContent = '';
         ratingBadgeEl.style.display = 'none';
       }
-      if (contribValEl) contribValEl.textContent = '—';
-      if (contribWrapEl) {
-        contribWrapEl.style.display = 'none';
-      }
     }
 
-    // Text feedback
+    // Text feedback; the measure score itself is shown in the box above
     const feedbackEl = row.querySelector('.measure-feedback');
     if (feedbackEl) {
       if (m.filled) {
-        const isIPRRow = row.classList.contains('ipr-row') || row.dataset.index == 1;
-        const measureRating = getMSLRating(m.scaled300);
-        if (isIPRRow) {
-          feedbackEl.innerHTML = `<strong>Measure Score:</strong> <span class="feedback-highlight-score">${m.weighted.toFixed(2)} / ${m.pool.toFixed(2)}</span> (${measureRating}, ${m.percentage.toFixed(1)}% of 0–100 range) &bull; <strong>Weight:</strong> ${formatWeight(m.weight)}% of 30% total`;
-        } else {
-          feedbackEl.innerHTML = `<strong>Measure Score:</strong> <span class="feedback-highlight-score">${m.weighted.toFixed(2)} / ${m.pool.toFixed(2)}</span> (${measureRating}, ${m.percentage.toFixed(1)}% of range [${m.minScore}–${m.maxScore}]) &bull; <strong>Weight:</strong> ${formatWeight(m.weight)}% of 30% total`;
-        }
+        feedbackEl.innerHTML = `<strong>${m.percentage.toFixed(1)}%</strong> of the way from Min (${m.minScore}) to Max (${m.maxScore}) &bull; <strong>Weight:</strong> ${formatWeight(m.weight)}% of 30% total`;
         feedbackEl.className = 'measure-feedback visible';
       } else if (m.invalidRange) {
         feedbackEl.textContent = `Max Score (${m.maxScore}) must be greater than Goal Score (${m.goalScore})`;
@@ -445,14 +410,16 @@ function updateAllCalculations() {
       }
     }
 
-    // Visual Range Bar
+    // Visual Range Bar; the range shows as soon as Goal and Max are set
     const marker = row.querySelector('.measure-range-marker');
     const minLabel = row.querySelector('.measure-range-label-min');
+    const goalLabel = row.querySelector('.measure-range-label-goal');
     const maxLabel = row.querySelector('.measure-range-label-max');
-    
-    if (minLabel) minLabel.textContent = !m.filled ? 'Min' : `Min (${m.minScore})`;
-    if (maxLabel) maxLabel.textContent = !m.filled ? 'Max' : `Max (${m.maxScore})`;
-    
+
+    if (minLabel) minLabel.textContent = m.hasGoalAndMax ? `Min (${m.minScore})` : 'Min';
+    if (goalLabel) goalLabel.textContent = m.hasGoalAndMax ? `Goal (${m.goalScore})` : 'Goal';
+    if (maxLabel) maxLabel.textContent = m.hasGoalAndMax ? `Max (${m.maxScore})` : 'Max';
+
     if (marker) {
       if (m.filled) {
         marker.style.left = `${m.normalized * 100}%`;
@@ -463,16 +430,6 @@ function updateAllCalculations() {
       }
     }
   });
-
-  // MSL results summary
-  const mslResults = document.getElementById('msl-results');
-
-  // Handle results section "dimming" instead of full overlay
-  if (result.valid) {
-    mslResults?.classList.remove('disabled');
-  } else {
-    mslResults?.classList.add('disabled');
-  }
 
   // Top summary card
   const summaryScore = document.getElementById('summary-total-score');
@@ -507,22 +464,8 @@ function updateAllCalculations() {
     }
     
     // Guided placeholder overlay
-    const filledCount = result.measures.filter(m => m.hasActual).length;
-    const totalCount = result.measures.length;
-    let guideMsg = '';
-    
-    if (!result.weightsValid) {
-      guideMsg = `Set total MSL weight to 30.0% (currently ${formatWeight(result.totalWeight)}%)`;
-    } else if (!result.structureValid) {
-      guideMsg = result.structureMsg;
-    } else if (!result.goalsValid) {
-      guideMsg = `Enter Goal Score and Max Score for all measures`;
-    } else {
-      guideMsg = `Enter score achieved for all measures (${filledCount}/${totalCount} entered)`;
-    }
-
     if (summaryOverlayContent) {
-      summaryOverlayContent.innerHTML = `<p>${guideMsg}</p>`;
+      summaryOverlayContent.innerHTML = `<p>${getGuideMessage(result)}</p>`;
     }
     if (summaryOverlay) summaryOverlay.style.display = 'flex';
     if (summaryMarker) summaryMarker.style.display = 'none';
@@ -545,11 +488,45 @@ function updateAllCalculations() {
     }
   }
 
+  // Name the print button for the document it will print
+  const printLabel = document.getElementById('btn-print-label');
+  if (printLabel) printLabel.textContent = result.valid ? 'Print Final Report' : 'Print Goal Plan';
+
   // Update print-only summary table
   updatePrintSummary(result);
 
   // Save
   saveState();
+}
+
+/**
+ * The next step toward a score, shown on the score card until the result is complete.
+ */
+function getGuideMessage(result) {
+  const filledCount = result.measures.filter(m => m.hasActual).length;
+  const totalCount = result.measures.length;
+
+  if (!result.weightsValid) {
+    return `Set total MSL weight to 30.0% (currently ${formatWeight(result.totalWeight)}%)`;
+  }
+  if (!result.structureValid) return result.structureMsg;
+  if (!result.goalsValid) return 'Enter Goal Score and Max Score for all measures';
+  if (filledCount === 0) {
+    return 'Your Goal Plan is ready to print. Enter each Score Achieved at the end of the year to see your MSL score.';
+  }
+  return `Enter score achieved for all measures (${filledCount}/${totalCount} entered)`;
+}
+
+/**
+ * Prints the Goal Plan or Final Report, or says what's missing when neither is ready.
+ */
+function printDocument() {
+  const result = calculateMSL();
+  if (!result.goalsValid && !result.valid) {
+    showToast(`Can't print yet. ${getGuideMessage(result)}.`);
+    return;
+  }
+  window.print();
 }
 
 /**
@@ -794,7 +771,6 @@ function createMeasureRow(index, isIPR = false) {
   const goalVal = isIPR ? 50 : '';
   const maxVal = isIPR ? IPR_MAX : '';
   const readonlyAttr = isIPR ? 'readonly class="readonly-field"' : '';
-  const weightReadonly = ''; // No longer readonly for IPR
 
   row.innerHTML = `
     <div class="msl-measure-header">
@@ -819,7 +795,7 @@ function createMeasureRow(index, isIPR = false) {
 
       <div class="form-group field-weight">
         <label for="msl-weight-${index}">Weight (%)</label>
-        <input type="number" id="msl-weight-${index}" min="${isIPR ? COLLECTIVE_MIN_WEIGHT : 0}" max="${isIPR ? COLLECTIVE_MAX_WEIGHT : 30}" step="0.1" value="${weight}" ${weightReadonly} placeholder="0">
+        <input type="number" id="msl-weight-${index}" min="${isIPR ? COLLECTIVE_MIN_WEIGHT : 0}" max="${isIPR ? COLLECTIVE_MAX_WEIGHT : 30}" step="0.1" value="${weight}" placeholder="0">
       </div>
 
       ${!isIPR ? `
@@ -869,9 +845,6 @@ function createMeasureRow(index, isIPR = false) {
           <div class="score-with-badge">
             <strong id="msl-score300-val-${index}" class="auto-ribbon-value auto-ribbon-value-primary">—</strong>
             <span id="msl-rating-badge-${index}" class="measure-rating-badge" style="display: none;"></span>
-            <span id="msl-contrib-wrap-${index}" class="score-contrib-parenthetical" style="display: none;">
-              (<strong id="msl-contrib-val-${index}">+0.00 pts</strong> to final 300)
-            </span>
           </div>
         </div>
       </div>
@@ -882,8 +855,10 @@ function createMeasureRow(index, isIPR = false) {
     <div class="measure-visual-feedback">
       <div class="measure-range-bar-container">
         <div class="measure-range-bar"></div>
+        <div class="measure-range-goal"></div>
         <div class="measure-range-marker" style="left: 0%; opacity: 0.3;"></div>
         <span class="measure-range-label-min">${isIPR ? 'Min (0)' : 'Min'}</span>
+        <span class="measure-range-label-goal">${isIPR ? 'Goal (50)' : 'Goal'}</span>
         <span class="measure-range-label-max">${isIPR ? 'Max (100)' : 'Max'}</span>
       </div>
       <div class="measure-feedback"></div>
@@ -985,7 +960,6 @@ function resetAll() {
 function showCalculationDetails() {
   const result = calculateMSL();
   const details = document.getElementById('calculation-details');
-  const modal = document.getElementById('calculation-modal');
 
   if (!result.valid) {
     details.innerHTML = `
@@ -993,7 +967,7 @@ function showCalculationDetails() {
         <p>Please complete all measures and ensure weights total 30%.</p>
       </div>
     `;
-    modal.style.display = 'flex';
+    openModal('calculation-modal', 'modal-close');
     return;
   }
 
@@ -1034,19 +1008,42 @@ function showCalculationDetails() {
   html += '</div></div>';
 
   details.innerHTML = html;
-  modal.style.display = 'flex';
+  openModal('calculation-modal', 'modal-close');
+}
+
+// Where keyboard focus returns when a modal closes
+let modalReturnFocus = null;
+
+/**
+ * Shows a modal and moves keyboard focus to its close button.
+ */
+function openModal(modalId, closeId) {
+  modalReturnFocus = document.activeElement;
+  document.getElementById(modalId).style.display = 'flex';
+  document.getElementById(closeId)?.focus();
+}
+
+/**
+ * Hides a modal if it's open and returns focus to whatever opened it.
+ */
+function hideModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (!modal || modal.style.display === 'none') return;
+  modal.style.display = 'none';
+  modalReturnFocus?.focus?.();
+  modalReturnFocus = null;
 }
 
 function closeModal() {
-  document.getElementById('calculation-modal').style.display = 'none';
+  hideModal('calculation-modal');
 }
 
 function openAboutModal() {
-  document.getElementById('about-modal').style.display = 'flex';
+  openModal('about-modal', 'about-modal-close');
 }
 
 function closeAboutModal() {
-  document.getElementById('about-modal').style.display = 'none';
+  hideModal('about-modal');
 }
 
 // ===================================
@@ -1246,10 +1243,7 @@ function init() {
     const container = document.getElementById('msl-list');
     const iprRow = createMeasureRow(1, true);
     container.appendChild(iprRow);
-    setTimeout(() => {
-      iprRow.classList.add('visible');
-      document.getElementById('msl-actual-1')?.focus();
-    }, 150);
+    setTimeout(() => iprRow.classList.add('visible'), 150);
   }
 
   // Event listeners
@@ -1257,7 +1251,7 @@ function init() {
   document.getElementById('btn-reset')?.addEventListener('click', resetAll);
   document.getElementById('btn-show-calculations')?.addEventListener('click', showCalculationDetails);
   document.getElementById('btn-copy-summary')?.addEventListener('click', copySummary);
-  document.getElementById('btn-print')?.addEventListener('click', () => window.print());
+  document.getElementById('btn-print')?.addEventListener('click', printDocument);
 
   // Date the report however it's printed, including from the browser menu or Ctrl+P
   updatePrintDate();
