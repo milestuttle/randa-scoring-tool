@@ -175,6 +175,8 @@
       const printInstruction = doc.getElementById('print-mode-instruction');
       assert('Status Badge', 'Initial badge shows Configuration Incomplete', printBadge?.textContent.includes('Incomplete'));
       assert('Status Badge', 'Initial print instruction is hidden', printInstruction?.style.display === 'none');
+      assert('First Visit', 'Page does not put the cursor in a score box on load', !doc.activeElement || !doc.activeElement.matches('input'), `Focused: ${doc.activeElement?.id}`);
+      assert('Print Button', 'Print button reads Print Goal Plan before scores', doc.getElementById('btn-print-label')?.textContent.trim() === 'Print Goal Plan');
 
       // Group 2: Measure Addition & Removal
       const btnAdd = doc.getElementById('btn-add-measure');
@@ -242,6 +244,9 @@
       
       const printDocTitle = doc.getElementById('print-doc-title');
       assert('BOY Mode', 'Print doc title indicates Goal Plan & Agreement', printDocTitle?.textContent.includes('Goal Plan & Agreement'));
+      assert('BOY Mode', 'Score card says the Goal Plan is ready to print', doc.getElementById('summary-overlay')?.textContent.includes('Goal Plan is ready to print'), `Got: "${doc.getElementById('summary-overlay')?.textContent.trim()}"`);
+      const m2RangeLabels = [...doc.querySelectorAll('#msl-list .msl-measure-row:nth-child(2) [class^="measure-range-label"]')].map(el => el.textContent.trim());
+      assert('BOY Mode', 'Range bar shows Min, Goal and Max before a score is entered', m2RangeLabels.join(' | ') === 'Min (60) | Goal (80) | Max (100)', `Got: ${m2RangeLabels.join(' | ')}`);
 
       // Unusual Goal and Max settings get a note on the measure and the Goal Plan
       const setupNote = doc.getElementById('msl-setup-note-2');
@@ -274,6 +279,7 @@
       await new Promise(r => setTimeout(r, 150));
       assert('EOY Mode', 'Print mode badge transitions to EOY Final Evaluation (Ready)', printBadge?.className.includes('badge-eoy'));
       assert('EOY Mode', 'Print instruction is visible in EOY Ready state', printInstruction?.style.display === 'block' && printInstruction?.textContent.includes('Please print as a PDF and add to RANDA'));
+      assert('Print Button', 'Print button reads Print Final Report once scores are in', doc.getElementById('btn-print-label')?.textContent.trim() === 'Print Final Report');
 
       const summaryScore = doc.getElementById('summary-total-score');
       const summaryRanda = doc.getElementById('summary-randa-score');
@@ -298,11 +304,11 @@
 
       // Verify Primary 300-Point Scale Score Focus & Contribution Readouts
       const m1Score300 = doc.getElementById('msl-score300-val-1');
-      const m1Contrib = doc.getElementById('msl-contrib-val-1');
       const m1Badge = doc.getElementById('msl-rating-badge-1');
+      const m1Feedback = doc.querySelector('.msl-measure-row.ipr-row .measure-feedback');
       assert('Measure Score', 'Measure score displays points earned of its own pool (50.00 / 100.00)', m1Score300?.textContent.includes('50.00 / 100.00'), `Got: "${m1Score300?.textContent}"`);
       assert('Measure Score', 'Measure rating tag displays Expected on card', m1Badge?.textContent.trim() === 'Expected', `Got: "${m1Badge?.textContent}"`);
-      assert('Contributing Score', 'Contributing score clearly indicates points towards final 300 (+50.00 pts)', m1Contrib?.textContent.includes('50.00 pts'), `Got: "${m1Contrib?.textContent}"`);
+      assert('Measure Score', 'Line under the bar gives range and weight without repeating the score', m1Feedback?.textContent.includes('50.0% of the way from Min (0) to Max (100)') && m1Feedback?.textContent.includes('10.0% of 30% total') && !m1Feedback?.textContent.includes('50.00'), `Got: "${m1Feedback?.textContent}"`);
 
       // Group 6: Boundary & Rating Scale Tests
       // High score test: More Than Expected (Score > 200)
@@ -342,8 +348,10 @@
       await setActuals('50', '89.33', '70');
       const btnShowCalc = doc.getElementById('btn-show-calculations');
       const calcModal = doc.getElementById('calculation-modal');
+      btnShowCalc.focus();
       btnShowCalc.click();
       assert('Modals', 'Show Calculations modal opens on click', calcModal?.style.display === 'flex');
+      assert('Modals', 'Opening Show Calculations moves focus into it', doc.activeElement?.id === 'modal-close', `Focused: ${doc.activeElement?.id}`);
       const modalRow = doc.querySelector('#calculation-details tbody tr:nth-child(2)');
       const reportRow = [...doc.querySelectorAll('#print-measures-table-container tbody tr')].find(tr => tr.textContent.includes('89.33'));
       assert('Consistency', 'Modal and report show the same % of range (73.3%)', modalRow?.textContent.includes('73.3%') && reportRow?.textContent.includes('73.3%'), `Modal: "${modalRow?.textContent.trim().replace(/\s+/g, ' ')}"`);
@@ -353,13 +361,17 @@
       // Test Escape key close
       doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       assert('Modals', 'Escape key closes Calculation modal', calcModal?.style.display === 'none');
+      assert('Modals', 'Closing Show Calculations returns focus to its button', doc.activeElement === btnShowCalc, `Focused: ${doc.activeElement?.id}`);
 
       const btnAbout = doc.getElementById('btn-about-tool');
       const aboutModal = doc.getElementById('about-modal');
+      btnAbout.focus();
       btnAbout.click();
       assert('Modals', 'About This Tool modal opens on click', aboutModal?.style.display === 'flex');
+      assert('Modals', 'Opening About moves focus into it', doc.activeElement?.id === 'about-modal-close', `Focused: ${doc.activeElement?.id}`);
       doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       assert('Modals', 'Escape key closes About modal', aboutModal?.style.display === 'none');
+      assert('Modals', 'Closing About returns focus to its button', doc.activeElement === btnAbout, `Focused: ${doc.activeElement?.id}`);
 
       // Group 8: Saved School Year
       const reloadApp = async (state) => {
