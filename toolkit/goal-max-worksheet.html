@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Goal and Max Worksheet</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="handout.css">
+  <style>
+    .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px 10px; }
+    .s2 { grid-column: span 2; } .s3 { grid-column: span 3; } .s6 { grid-column: span 6; }
+    label { display: block; font-size: 9.5pt; color: #334155; }
+    input, textarea { display: block; width: 100%; font: 500 11pt 'Outfit', sans-serif; color: var(--text); border: 1px solid #94a3b8; border-radius: 5px; padding: 3px 7px; height: 28px; background: #fff; resize: none; }
+    textarea { height: 40px; }
+    .step { display: flex; gap: 8px; align-items: baseline; margin-top: 10px; }
+    .step b { color: #fff; background: var(--maroon); border-radius: 50%; width: 19px; height: 19px; font-size: 9.5pt; text-align: center; line-height: 19px; flex-shrink: 0; }
+    .step h2 { margin: 0 0 4px; }
+    .min { border: 1px dashed #94a3b8; border-radius: 5px; background: var(--bg); height: 28px; padding: 3px 7px; font-weight: 600; font-size: 11pt; }
+    #earn td { height: 24px; }
+    @media print { input, .min { height: 33px; } textarea { height: 62px; } }
+    #msg:empty { display: none; }
+    #msg p { margin: 0 0 3px; }
+  </style>
+</head>
+<body>
+  <nav class="toolbar"><a href="./">MSL Toolkit</a><button type="button" id="print">Print worksheet</button><button type="button" id="clear" style="background:#fff;color:#461025;border-color:#cbd5e1">Clear</button>
+    <span class="small">Type here or print it blank. Nothing you type is saved or sent.</span></nav>
+
+  <main>
+  <section class="page">
+    <header><img src="../district-logo-256.png" alt=""><div><h1>Goal and Max Worksheet</h1><p>Use one for each individual measure, before you open the MSL Score Calculator</p></div></header>
+
+    <div class="grid">
+      <label class="s2">Educator<input id="educator"></label>
+      <label class="s2">Evaluator<input id="evaluator"></label>
+      <label class="s2">School year<input id="year"></label>
+    </div>
+
+    <div class="step"><b>1</b><h2>Describe the measure</h2></div>
+    <div class="grid">
+      <label class="s3">Measure name<input id="name"></label>
+      <label class="s3">Which students count<input id="students"></label>
+      <label class="s3">Assessment or evidence, and when it's given<input id="evidence"></label>
+      <label class="s3">What the score is (example: % of students at benchmark)<input id="unit"></label>
+    </div>
+
+    <div class="step"><b>2</b><h2>Find your baseline</h2></div>
+    <p>Use the same kind of number as your score. If you're measuring growth, use a past year's result.</p>
+    <div class="grid">
+      <label class="s2">Baseline<input id="base" inputmode="decimal"></label>
+      <label class="s2">Last year's result<input id="y1"></label>
+      <label class="s2">Best result in recent years<input id="y2"></label>
+    </div>
+
+    <div class="step"><b>3</b><h2>Set your Goal, then your Max</h2></div>
+    <div class="grid">
+      <label class="s3"><span><strong>Goal:</strong> the result you honestly expect. Earns half the points.</span><input id="goal" inputmode="decimal"></label>
+      <label class="s3"><span><strong>Max:</strong> a stretch you could really reach. Earns all the points.</span><input id="max" inputmode="decimal"></label>
+      <label class="s3">Why this Goal?<textarea id="whygoal"></textarea></label>
+      <label class="s3">Why this Max?<textarea id="whymax"></textarea></label>
+      <label class="s2">Weight (%)<input id="weight" inputmode="decimal"></label>
+      <div class="s2"><label>Measure's points (Weight × 10)</label><div class="min" id="pool"></div></div>
+      <div class="s2"><label>Min (2 × Goal − Max)</label><div class="min" id="min"></div></div>
+    </div>
+
+    <div class="step"><b>4</b><h2>See what each result would earn</h2></div>
+    <table id="earn">
+      <thead><tr><th>If you end the year at&hellip;</th><th class="n">Score</th><th class="n">Share of points</th><th class="n">Points</th></tr></thead>
+      <tbody>
+        <tr><td>Your baseline (no improvement)</td><td class="n"></td><td class="n"></td><td class="n"></td></tr>
+        <tr><td>Your Goal</td><td class="n"></td><td class="n">50%</td><td class="n"></td></tr>
+        <tr><td>Halfway from Goal to Max</td><td class="n"></td><td class="n">75%</td><td class="n"></td></tr>
+        <tr><td>Your Max</td><td class="n"></td><td class="n">100%</td><td class="n"></td></tr>
+      </tbody>
+    </table>
+    <div id="msg" class="note" role="status"></div>
+
+    <div class="step"><b>5</b><h2>Check it before you share it</h2></div>
+    <ul class="checks cols">
+      <li>A higher score means a better result.</li>
+      <li>Goal is above the baseline.</li>
+      <li>Max is higher than Goal, and possible to reach.</li>
+      <li>Min isn't below the lowest possible score.</li>
+      <li>One student's result won't swing the score too far.</li>
+      <li>Results will be ready before the final evaluation.</li>
+    </ul>
+  </section>
+
+  <section class="page">
+    <header><img src="../district-logo-256.png" alt=""><div><h1>How to Choose a Goal and Max</h1><p>A worked example, and fixes for common problems</p></div></header>
+
+    <h2>Example: fall-to-spring reading</h2>
+    <p>A second-grade teacher counts the percentage of students at or above benchmark on the end-of-year reading screener. The measure's weight is 20%, so it's worth 200 points.</p>
+    <table>
+      <tr><th style="width:17%">Baseline</th><td class="n"><strong>52%</strong></td><td>This is the class's fall result. Last spring's class finished at 66%, and the best recent class finished at 79%.</td></tr>
+      <tr><th>Goal</th><td class="n"><strong>68%</strong></td><td>It's a little above what last year's class reached, and well above where this class started.</td></tr>
+      <tr><th>Max</th><td class="n"><strong>80%</strong></td><td>It's just above the best recent class, so it's a stretch that has nearly been done.</td></tr>
+      <tr><th>Min</th><td class="n"><strong>56%</strong></td><td>2 × 68 − 80 = 56. This is above the fall baseline, so points begin only after the class improves.</td></tr>
+    </table>
+    <table>
+      <tr><th>If the class ends at&hellip;</th><th class="n">52%</th><th class="n">62%</th><th class="n">68% (Goal)</th><th class="n">74%</th><th class="n">80% (Max)</th></tr>
+      <tr><td>Points earned, out of 200</td><td class="n">0</td><td class="n">50</td><td class="n">100</td><td class="n">150</td><td class="n">200</td></tr>
+    </table>
+
+    <h2>The distance from Goal to Max matters</h2>
+    <p>Min moves whenever Goal or Max does, because it always sits as far below Goal as Max sits above it. With a Goal of 68, a class that ends at 72 would earn different points depending on Max:</p>
+    <table>
+      <tr><th>Max</th><th class="n">Min</th><th class="n">Points for a 72</th><th>What that means</th></tr>
+      <tr><td>72</td><td class="n">64</td><td class="n">200 of 200</td><td>A small range. A few students decide between no points and all of them.</td></tr>
+      <tr><td>80</td><td class="n">56</td><td class="n">133.33 of 200</td><td>A moderate range. Each percentage point is worth about 8 points.</td></tr>
+      <tr><td>100</td><td class="n">36</td><td class="n">112.5 of 200</td><td>A wide range. Full points need every student at benchmark, and Min is below the baseline.</td></tr>
+    </table>
+
+    <h2>Common problems and fixes</h2>
+    <table>
+      <tr><th style="width:38%">If you see this</th><th>Try this</th></tr>
+      <tr><td>Your baseline would already earn points</td><td>This can be reasonable when the baseline is a past year's result. If it's where this year's students started, raise Goal, or bring Max closer to Goal.</td></tr>
+      <tr><td>Min is below zero</td><td>Bring Max closer to Goal, or check for a typing mistake.</td></tr>
+      <tr><td>Max is 100% and no class has come close</td><td>Set Max near your best realistic result. Full points should be possible.</td></tr>
+      <tr><td>You have a small class or caseload</td><td>With 10 students, each one is 10 percentage points. Leave a wider range, or use an average score instead of a percentage of students.</td></tr>
+      <tr><td>Lower is better (absences, errors, referrals)</td><td>Turn it around: measure the good result, such as students who improved. See When Lower Is Better.</td></tr>
+      <tr><td>You have no past results</td><td>Use a beginning-of-year assessment, or ask your grade level or department for theirs.</td></tr>
+    </table>
+    <footer>The numbers on this page are examples, not district targets. You and your evaluator agree on your Goal and Max.</footer>
+  </section>
+  </main>
+
+  <script src="goal-max-worksheet.js"></script>
+</body>
+</html>
