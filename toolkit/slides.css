@@ -1,0 +1,111 @@
+/* Click-through slides. Everything inside a slide is sized in em, and the em follows the slide's width. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #2b0a17; color: #0f172a; font-family: Calibri, Carlito, "Segoe UI", system-ui, sans-serif; }
+.deck { display: flex; flex-direction: column; min-height: 100%; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; color: #fff; font-size: 1rem; }
+.bar a { color: #fff; }
+.bar .grow { flex: 1; }
+.bar button { font: inherit; color: #fff; background: #8c2846; border: 1px solid #c98ba0; border-radius: 8px; min-height: 44px; padding: 0.4rem 1rem; cursor: pointer; }
+.bar button:hover { background: #a5355a; }
+.bar button[aria-pressed="true"] { background: #fff; color: #461025; }
+.bar button:disabled { opacity: 0.45; cursor: default; }
+.bar output { min-width: 5.5em; text-align: center; }
+:focus-visible { outline: 3px solid #f2c14e; outline-offset: 2px; }
+.slide:focus { outline: none; }
+
+.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 0 1rem; }
+.slide { --w: min(calc(100vw - 2rem), calc((100vh - 9rem) * 16 / 9)); width: var(--w); aspect-ratio: 16 / 9; font-size: calc(var(--w) / 48); line-height: 1.25; background: #fff; border-radius: 6px; padding: 1.6em 2.4em; display: flex; flex-direction: column; gap: 1.1em; }
+.js .slide:not(.on), .js .notes:not(.on) { display: none; }
+.js .deck:not(.show-notes) .notes { display: none; }
+.deck:fullscreen { background: #2b0a17; }
+.deck:fullscreen .slide { --w: min(100vw, calc((100vh - 7.75rem) * 16 / 9)); border-radius: 0; }
+.deck:fullscreen .stage { padding: 0; }
+.show-notes .stage { justify-content: flex-start; }
+.deck.show-notes { overflow-y: auto; }
+.notes { width: 100%; max-width: 62rem; background: #fff; border-radius: 6px; padding: 1rem 1.25rem; font-size: 1.1rem; line-height: 1.5; }
+.notes h2 { margin: 0; font-size: 1.1rem; color: #461025; }
+.notes p { margin: 0.5rem 0 0; }
+
+.slide h1, .slide h2 { margin: 0; color: #461025; font-size: 1.95em; line-height: 1.15; }
+.slide h3 { margin: 0 0 0.4em; color: #461025; font-size: 1.15em; }
+.slide p { margin: 0; }
+.slide ul, .slide ol { margin: 0; padding-left: 1.2em; }
+.slide li { margin-bottom: 0.45em; }
+.slide:not(.cover) a { color: #8c2846; font-weight: 700; }
+.roomy > :not(h2) { font-size: 1.14em; }
+.sub { color: #556274; font-size: 1.1em; }
+.cover { background: #461025; color: #f6eef1; justify-content: center; }
+.cover img { width: 5.4em; height: auto; }
+.cover h1, .cover h2 { color: #fff; font-size: 2.8em; }
+.cover p { font-size: 1.25em; }
+.cover a { color: #fff; font-weight: 700; }
+
+.cards { display: grid; gap: 0.8em; grid-template-columns: repeat(3, 1fr); }
+.cards.four { grid-template-columns: repeat(4, 1fr); }
+.box { background: #f6eef1; border-radius: 0.4em; padding: 0.9em; }
+.stat { text-align: center; }
+.stat b { display: block; font-size: 1.6em; }
+.stat.big b { font-size: 2.6em; line-height: 1.2; }
+.red b { color: #8c2846; }
+.less { background: #fef3c7; } .exp { background: #d1fae5; } .more { background: #dbeafe; }
+.split { display: grid; grid-template-columns: 70fr 30fr; }
+.split div { padding: 0.8em 0.9em; background: #f6eef1; color: #461025; }
+.split div + div { background: #8c2846; color: #fff; }
+.split b { font-size: 1.8em; margin-right: 0.25em; }
+
+.ruler { position: relative; height: 8em; margin: 0 5em; }
+.ruler .track { position: absolute; top: 3em; left: 0; right: 0; height: 0.6em; border: 1px solid #8c2846; border-radius: 1em; background: #f6eef1; overflow: hidden; }
+.ruler .track i { display: block; height: 100%; background: #8c2846; }
+.ruler .at { position: absolute; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.ruler .tick { top: 2.6em; }
+.ruler .tick::before { content: ""; display: block; width: 0.14em; height: 1.4em; margin: 0 auto 0.4em; background: #0f172a; }
+.ruler .tick b { display: block; font-size: 1.15em; }
+.ruler .tick span { color: #556274; font-size: 0.9em; }
+.ruler .mark { top: 0.9em; font-weight: 700; color: #461025; font-size: 1.1em; }
+.ruler .mark::after { content: ""; display: block; width: 1.35em; height: 1.35em; margin: 0.2em auto 0; background: #b5872a; border: 0.12em solid #fff; border-radius: 50%; }
+
+.slide table { width: 100%; border-collapse: collapse; }
+.slide th, .slide td { border: 1px solid #cbd5e1; padding: 0.5em 0.6em; text-align: left; }
+.slide thead th { background: #461025; color: #fff; }
+.slide tbody th { font-weight: 400; }
+.slide td { font-weight: 700; }
+.num td, .num thead th + th { text-align: center; }
+.two { display: grid; grid-template-columns: 7fr 5fr; gap: 1.4em; flex: 1; min-height: 0; }
+.slide video { width: 100%; aspect-ratio: 16 / 9; background: #461025; border-radius: 0.4em; }
+.chart { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+.chart figcaption { font-weight: 700; color: #461025; text-align: center; margin-bottom: 0.5em; }
+.bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5em; align-items: end; text-align: center; }
+.bars b { display: block; font-size: 1.1em; }
+.bars i { display: block; background: #8c2846; height: calc(var(--v) * 0.155em); margin: 0.15em 0 0.35em; }
+.bars span { display: block; }
+.steps { flex: 1; }
+.steps ul { margin-top: 0.8em; }
+.steps h3 span { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-right: 0.4em; border-radius: 50%; background: #8c2846; color: #fff; }
+
+/* Phones: slides grow to fit readable text instead of shrinking it */
+@media (max-width: 700px) {
+  .stage { justify-content: flex-start; padding: 0 0.5rem 1rem; }
+  .slide, .deck:fullscreen .slide { width: 100%; aspect-ratio: auto; font-size: 1.05rem; padding: 1.25rem 1rem; }
+  .slide h1, .slide h2 { font-size: 1.6em; }
+  .roomy > :not(h2) { font-size: 1em; }
+  .bars span { min-height: 2.5em; }
+  .cover { min-height: 60vh; }
+  .cover h1, .cover h2 { font-size: 2em; }
+  .cards, .two { grid-template-columns: 1fr; }
+  .cards.four { grid-template-columns: 1fr 1fr; }
+  .split { grid-template-columns: 1fr; }
+  .ruler { margin: 0 2.6em; font-size: 0.85em; }
+  .slide th, .slide td { padding: 0.4em 0.3em; font-size: 0.85em; }
+  .bar { padding: 0.5rem; }
+  .bar button { padding: 0.4rem 0.7rem; }
+  .bar.nav { position: sticky; bottom: 0; background: #2b0a17; }
+  #full { display: none; }
+}
+@media print {
+  @page { size: 13.333in 7.5in; margin: 0; }
+  body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .bar, .notes { display: none !important; }
+  .stage { display: block; padding: 0; }
+  .js .slide, .js .slide:not(.on) { display: flex; --w: 13.333in; width: 13.333in; height: 7.45in; aspect-ratio: auto; break-after: page; border-radius: 0; font-size: 20pt; }
+}
