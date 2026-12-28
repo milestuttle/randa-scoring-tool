@@ -17,6 +17,9 @@ See [SCORING_REFERENCE.md](SCORING_REFERENCE.md) for the rules and a worked exam
 | `scoring-explainer.js` | The "How Scoring Works" walkthrough |
 | `msl-scoring-one-pager.html`, `MSL-Scoring-One-Pager.pdf` | One-page scoring handout |
 | `MSL-Scoring-Explainer.mp4`, `explainer-video-source.html` | Explainer video and its source |
+| `toolkit/` | MSL Toolkit page, handouts and staff meeting slides, at https://msl.canoncityschools.org/toolkit/. It's shared by link and isn't linked from the calculator. Each handout is an HTML page with a PDF printed from it |
+| `MSL Calculator Guide.pdf` | Five-page guide, linked from the toolkit |
+| `MSL-Scoring-Explainer v4.mp4` | Narrated explainer video, played on the toolkit page |
 | `index-standard.html`, `index-preciseMSL.html`, `index-msl-only.html`, `landing.html` | Redirects from retired addresses to the calculator |
 
 ## Running it locally

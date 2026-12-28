@@ -212,6 +212,22 @@ assert('Weights over 30% are not valid', !calc.setMeasures([ipr(50), measure(85,
 assert('Max at or below Goal is not valid', !calc.setMeasures([ipr(50), measure(85, 20, 85, 85)]).valid);
 assert('Missing score is not valid', !calc.setMeasures([ipr(50), measure(undefined)]).valid);
 
+// Toolkit worksheet must score a measure exactly as the calculator does
+console.log('\nToolkit worksheet');
+{
+  const { earned } = require('./toolkit/goal-max-worksheet.js');
+  const mismatches = [];
+  for (const w of [20, 25, 29]) {
+    for (const [g, x] of [[85, 100], [68, 80], [3, 3.6], [40, 100]]) {
+      for (let a = 0; a <= 110; a += x < 10 ? 0.1 : 3.7) {
+        const expected = calc.setMeasures([ipr(50, 30 - w), measure(a, w, g, x)]).measures[1].weighted;
+        if (earned(a, g, x, w).points !== expected) mismatches.push([w, g, x, a]);
+      }
+    }
+  }
+  assert('worksheet points match the calculator', mismatches.length === 0, JSON.stringify(mismatches.slice(0, 5)));
+}
+
 // 10. Score card guidance
 console.log('\nScore card guidance');
 const guide = measures => calc.getGuideMessage(calc.setMeasures(measures));
